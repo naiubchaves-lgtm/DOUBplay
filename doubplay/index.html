@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>DOUBplay - Locadora Boutique</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --shelf-wood: #261d19;
+            --shelf-shadow: #14100e;
+            --accent: #c62828;
+            --text: #e0e0e0;
+        }
+
+        body { 
+            background-color: #121212;
+            background-image: linear-gradient(rgba(18, 18, 18, 0.85), rgba(18, 18, 18, 0.94)), 
+                              url('fundo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        #profile-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            text-align: center;
+        }
+
+        .profiles-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .profile-card {
+            background: rgba(22, 22, 22, 0.9);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 25px;
+            width: 150px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+
+        .profile-card:hover {
+            border-color: #fff;
+            transform: translateY(-8px);
+            background: rgba(35, 35, 35, 0.95);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .profile-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .add-profile-card {
+            border: 2px dashed #555;
+            background: transparent;
+        }
+        .add-profile-card:hover {
+            border-color: var(--accent);
+            background: rgba(198, 40, 40, 0.1);
+        }
+
+        #app-screen {
+            display: none;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .logo-img {
+            max-width: 320px;
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.9));
+        }
+
+        .user-welcome {
+            background: rgba(22, 22, 22, 0.95);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            font-size: 1rem;
+            display: inline-flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        .logout-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .logout-btn:hover { 
+            background: #e53935; 
+            transform: scale(1.05);
+        }
+
+        .open-modal-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .open-modal-btn:hover {
+            background: #e53935;
+            transform: scale(1.05);
+        }
+
+        .toolbar {
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 16px;
+            background: rgba(22, 22, 22, 0.9);
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background: rgba(22, 22, 22, 0.9);
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .controls { 
+            background: rgba(22, 22, 22, 0.96); 
+            padding: 30px; 
+            border-radius: 16px; 
+            width: 100%; 
+            max-width: 500px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            background: none; border: none;
+            color: #aaa; font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .close-modal:hover { color: #fff; }
+
+        input, select { 
+            width: 100%; padding: 12px; margin: 8px 0; 
+            background: #1a1a1a; border: 1px solid #444; 
+            color: white; border-radius: 8px; box-sizing: border-box;
+        }
+
+        button.add-btn { 
+            background: var(--accent); color: white; border: none; 
+            padding: 14px; width: 100%; cursor: pointer; 
+            border-radius: 8px; font-weight: 600; margin-top: 15px;
+        }
+        button.add-btn:hover { background: #e53935; }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #fff;
+            margin: 40px 0 10px 10px;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+        }
+
+        .shelf-wrapper {
+            background: linear-gradient(to bottom, #2b201b 0%, var(--shelf-wood) 90%, var(--shelf-shadow) 100%);
+            padding: 55px 30px 35px 30px;
+            border-radius: 8px;
+            border-bottom: 18px solid #1a120e;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            min-height: 340px;
+            box-shadow: inset 0 25px 50px rgba(0,0,0,0.85), 0 10px 25px rgba(0,0,0,0.6);
+            margin-bottom: 40px;
+        }
+
+        .dvd-case {
+            width: 190px;
+            height: 280px;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+            box-shadow: 12px 12px 25px rgba(0,0,0,0.85);
+            border-radius: 4px;
+        }
+
+        .dvd-case:hover { transform: translateY(-12px) scale(1.03); }
+
+        .dvd-cover-face {
+            position: absolute;
+            width: 100%; height: 100%;
+            top: 0; left: 0;
+            background: #000;
+            border-radius: 4px;
+            border-left: 14px solid #2a2a2a; 
+            transform-origin: left;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .dvd-case.open .dvd-cover-face {
+            transform: rotateY(-130deg);
+        }
+
+        .dvd-cover-face img { width: 100%; height: 100%; object-fit: cover; }
+
+        .dvd-inside {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #141414;
+            border-radius: 4px;
+            border: 1px solid #333;
+            padding: 18px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 1;
+        }
+
+        .dvd-info-content h4 { margin: 0 0 10px 0; font-size: 1.05rem; color: #fff; }
+        .dvd-info-content p { margin: 6px 0; font-size: 0.9rem; color: #ccc; }
+        .rating-stars { color: #ffcc00; font-size: 1rem; margin: 10px 0; }
+
+        button.del { 
+            background: var(--accent); border: none; color: white; 
+            width: 100%; cursor: pointer; padding: 8px; 
+            font-size: 0.75rem; text-transform: uppercase; border-radius: 4px;
+            font-weight: bold;
+        }
+        button.del:hover { background: #e53935; }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE SELEÇÃO DE PERFIS -->
+<div id="profile-screen">
+    <div class="logo-wrapper">
+        <img src="Gemini_Generated_Image_614cr3614cr3614c-removebg-preview.png" alt="DOUBplay" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-1').style.display='block';">
+        <h1 id="fallback-logo-1" style="display:none; font-family:'Playfair Display',serif; font-size:2.8rem; color:#fff; margin:0;">DOUB<span style="color:var(--accent);">play</span></h1>
+    </div>
+    <p style="color: #aaa; font-size: 1.2rem; margin-top: 20px;">Quem está assistindo?</p>
+    <div class="profiles-container" id="profiles-list-container"></div>
+</div>
+
+<!-- TELA PRINCIPAL DO APP -->
+<div id="app-screen">
+    <div class="header-container">
+        <div class="logo-wrapper">
+            <img src="Gemini_Generated_Image_614cr3614cr3614c-removebg-preview.png" alt="DOUBplay" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-2').style.display='block';">
+            <h1 id="fallback-logo-2" style="display:none; font-family:'Playfair Display',serif; font-size:2.8rem; color:#fff; margin:0;">DOUB<span style="color:var(--accent);">play</span></h1>
+        </div>
+        
+        <div class="user-welcome">
+            <span id="current-user-display" style="font-weight: 600;"></span>
+            <button class="logout-btn" onclick="switchProfile()">Sair / Trocar Perfil</button>
+        </div>
+
+        <div>
+            <button class="open-modal-btn" onclick="toggleModal(true)">+ Adicionar Título</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar filme ou série..." oninput="render()">
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('todos', this)">Todos</button>
+            <button class="filter-btn" onclick="setFilter('filme', this)">Filmes</button>
+            <button class="filter-btn" onclick="setFilter('serie', this)">Séries</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="handleOutsideClick(event)">
+        <div class="controls">
+            <button class="close-modal" onclick="toggleModal(false)">&times;</button>
+            <h3 style="margin-top: 0; font-family: 'Playfair Display', serif; color: #fff;">Novo Título no Acervo</h3>
+            
+            <input type="text" id="title" placeholder="Nome do filme ou série" required>
+            <input type="url" id="poster" placeholder="Link da capa (URL)" required>
+            
+            <select id="type" onchange="atualizarFormulario()">
+                <option value="filme">Filme</option>
+                <option value="serie">Série</option>
+            </select>
+
+            <div id="dynamic-inputs"></div>
+
+            <select id="rating">
+                <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (4/5)</option>
+                <option value="⭐⭐⭐">⭐⭐⭐ (3/5)</option>
+                <option value="⭐⭐">⭐⭐ (2/5)</option>
+                <option value="⭐">⭐ (1/5)</option>
+            </select>
+
+            <select id="shelf-category">
+                <option value="assistindo">Assistindo Atualmente 🍿</option>
+                <option value="juntos">Assistindo Juntos 💑</option>
+                <option value="concluido">Concluído / Acervo 🏆</option>
+            </select>
+
+            <button class="add-btn" onclick="addMedia()">Colocar na Prateleira</button>
+        </div>
+    </div>
+
+    <div>
+        <h2 class="section-title">🍿 Assistindo Atualmente</h2>
+        <div class="shelf-wrapper" id="shelf-assistindo"></div>
+
+        <h2 class="section-title">💑 Assistindo Juntos</h2>
+        <div class="shelf-wrapper" id="shelf-juntos"></div>
+
+        <h2 class="section-title">🏆 Concluídos / Acervo</h2>
+        <div class="shelf-wrapper" id="shelf-concluido"></div>
+    </div>
+</div>
+
+<script>
+    let profiles = JSON.parse(localStorage.getItem('doub_profiles')) || ['Anne', 'Convidado 1'];
+    let currentProfile = localStorage.getItem('doub_current_profile') || null;
+    let db = JSON.parse(localStorage.getItem('doub_db')) || [];
+    let currentFilter = 'todos';
+
+    function checkSession() {
+        if (currentProfile) {
+            document.getElementById('profile-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            document.getElementById('current-user-display').innerText = `👤 ${currentProfile}`;
+            atualizarFormulario();
+            render();
+        } else {
+            document.getElementById('profile-screen').style.display = 'flex';
+            document.getElementById('app-screen').style.display = 'none';
+            renderProfiles();
+        }
+    }
+
+    function renderProfiles() {
+        const container = document.getElementById('profiles-list-container');
+        container.innerHTML = '';
+
+        profiles.forEach(name => {
+            const initial = name.charAt(0).toUpperCase();
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            card.onclick = () => selectProfile(name);
+            card.innerHTML = `
+                <div class="profile-avatar">${initial}</div>
+                <div class="profile-name">${name}</div>
+            `;
+            container.appendChild(card);
+        });
+
+        const addCard = document.createElement('div');
+        addCard.className = 'profile-card add-profile-card';
+        addCard.onclick = addNewProfile;
+        addCard.innerHTML = `
+            <div class="profile-avatar" style="background: transparent; border: 2px dashed #777;">+</div>
+            <div class="profile-name" style="color: #aaa;">Adicionar</div>
+        `;
+        container.appendChild(addCard);
+    }
+
+    function selectProfile(name) {
+        currentProfile = name;
+        localStorage.setItem('doub_current_profile', currentProfile);
+        checkSession();
+    }
+
+    function switchProfile() {
+        localStorage.removeItem('doub_current_profile');
+        currentProfile = null;
+        checkSession();
+    }
+
+    function addNewProfile() {
+        const newName = prompt('Digite o nome do novo perfil:');
+        if (newName && newName.trim() !== '') {
+            const trimmedName = newName.trim();
+            if (!profiles.includes(trimmedName)) {
+                profiles.push(trimmedName);
+                localStorage.setItem('doub_profiles', JSON.stringify(profiles));
+                renderProfiles();
+            } else {
+                alert('Esse perfil já existe!');
+            }
+        }
+    }
+
+    function toggleModal(show) {
+        const modal = document.getElementById('modalOverlay');
+        if (show) modal.classList.add('show');
+        else modal.classList.remove('show');
+    }
+
+    function handleOutsideClick(event) {
+        if (event.target.id === 'modalOverlay') toggleModal(false);
+    }
+
+    function setFilter(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+    }
+
+    function atualizarFormulario() {
+        const type = document.getElementById('type').value;
+        const container = document.getElementById('dynamic-inputs');
+
+        if (type === 'filme') {
+            container.innerHTML = `
+                <select id="filme-status" onchange="toggleFilmeTempo(this.value)">
+                    <option value="assistindo">Parou em algum momento</option>
+                    <option value="finalizado">Filme Finalizado 🏆</option>
+                </select>
+                <input type="text" id="filme-tempo" placeholder="Tempo que parou (ex: 1h 20m)">
+            `;
+        } else {
+            container.innerHTML = `
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="serie-temp" placeholder="Temporada (ex: T1)">
+                    <input type="text" id="serie-ep" placeholder="Episódio (ex: Ep 4)">
+                </div>
+            `;
+        }
+    }
+
+    function toggleFilmeTempo(status) {
+        const inputTempo = document.getElementById('filme-tempo');
+        if (inputTempo) {
+            inputTempo.style.display = (status === 'finalizado') ? 'none' : 'block';
+        }
+    }
+
+    function addMedia() {
+        const title = document.getElementById('title').value.trim();
+        const poster = document.getElementById('poster').value.trim();
+        const type = document.getElementById('type').value;
+        const rating = document.getElementById('rating').value;
+        const category = document.getElementById('shelf-category').value;
+
+        if (!title || !poster) {
+            alert('Preencha o título e o link da capa!');
+            return;
+        }
+
+        let progressoInfo = '';
+        if (type === 'filme') {
+            const statusFilme = document.getElementById('filme-status').value;
+            if (statusFilme === 'finalizado') {
+                progressoInfo = 'Finalizado 🏆';
+            } else {
+                const tempo = document.getElementById('filme-tempo').value.trim();
+                progressoInfo = tempo ? `Parou em: ${tempo}` : 'Assistindo';
+            }
+        } else {
+            const temp = document.getElementById('serie-temp').value.trim();
+            const ep = document.getElementById('serie-ep').value.trim();
+            progressoInfo = `${temp || 'T1'} • ${ep || 'Ep 1'}`;
+        }
+
+        let m = { 
+            id: Date.now(), 
+            owner: currentProfile, 
+            title, 
+            poster, 
+            type, 
+            progress: progressoInfo, 
+            rating, 
+            category 
+        };
+        
+        db.push(m);
+        localStorage.setItem('doub_db', JSON.stringify(db));
+        
+        document.getElementById('title').value = '';
+        document.getElementById('poster').value = '';
+        atualizarFormulario();
+        toggleModal(false);
+        render();
+    }
+
+    function toggleCase(event, element) {
+        if (event.target.tagName === 'BUTTON') return;
+        element.classList.toggle('open');
+    }
+
+    function render() {
+        const assistindoContainer = document.getElementById('shelf-assistindo');
+        const juntosContainer = document.getElementById('shelf-juntos');
+        const concluidoContainer = document.getElementById('shelf-concluido');
+        const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+
+        assistindoContainer.innerHTML = '';
+        juntosContainer.innerHTML = '';
+        concluidoContainer.innerHTML = '';
+
+        db.forEach((m) => {
+            if (!m.title.toLowerCase().includes(searchQuery)) return;
+            if (currentFilter !== 'todos' && m.type !== currentFilter) return;
+
+            const isJuntos = (m.category === 'juntos');
+            const isOwner = (m.owner === currentProfile);
+
+            if (!isJuntos && !isOwner) return;
+
+            const card = document.createElement('div');
+            card.className = 'dvd-case';
+            card.onclick = (e) => toggleCase(e, card);
+
+            card.innerHTML = `
+                <div class="dvd-inside">
+                    <div class="dvd-info-content">
+                        <h4>${m.title}</h4>
+                        <p>📍 ${m.progress}</p>
+                        <p style="font-size: 0.75rem; color: #888;">Por: ${m.owner}</p>
+                        <div class="rating-stars">${m.rating}</div>
+                    </div>
+                    <button class="del" onclick="del(event, ${m.id})">Remover</button>
+                </div>
+                <div class="dvd-cover-face">
+                    <img src="${m.poster}" onerror="this.src='https://via.placeholder.com/190x280?text=Capa'">
+                </div>
+            `;
+
+            if (m.category === 'assistindo') {
+                assistindoContainer.appendChild(card);
+            } else if (m.category === 'juntos') {
+                juntosContainer.appendChild(card);
+            } else if (m.category === 'concluido') {
+                concluidoContainer.appendChild(card);
+            }
+        });
+    }
+
+    function del(event, id) {
+        event.stopPropagation();
+        db = db.filter(m => m.id !== id);
+        localStorage.setItem('doub_db', JSON.stringify(db));
+        render();
+    }
+
+    checkSession();
+</script>
+</body>
+</html>
